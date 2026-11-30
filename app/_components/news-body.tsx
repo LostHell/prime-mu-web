@@ -27,7 +27,16 @@ import {
   ICARUS_ZEN_SPOTS,
   ZEN,
   averageIcarusZen,
+  icarusZenAreaNumber,
 } from "@/lib/game/constants/zen";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { serverConfig } from "@/lib/game/server-config";
 import { cn } from "@/lib/utils";
 import { formatLongDate } from "@/lib/utils/dates";
@@ -38,6 +47,7 @@ import {
 } from "@/lib/validation/listing-price-limits";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { IcarusZenMap } from "./icarus-zen-map";
 
 const bodyClassName =
   "text-muted-foreground space-y-3 leading-relaxed [&_a]:text-gold [&_a]:underline [&_a]:underline-offset-4 [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:text-foreground [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5";
@@ -86,22 +96,62 @@ const bodies: Record<NewsId, ReactNode> = {
         or resets: the higher its level, the more zen.
       </p>
       <p>
-        <strong>The zen spots.</strong> From the most zen to the least, with the
-        area where the monsters live (from X,Y to X,Y) and the average zen of
-        one pile for a player hunting alone:
+        <strong>The zen spots.</strong> Each spot is the area where its monsters
+        live, numbered on the map below from the most zen to the least. X and Y
+        are the coordinates the game shows for your position: X grows to the
+        right of the map, Y to the top. The zen is the average of one pile for a
+        player hunting alone, without the zen option and with a full zen set.
       </p>
-      <ul>
-        {ICARUS_ZEN_SPOTS.map((spot) => (
-          <li key={spot.monster}>
-            <strong>{spot.monster}</strong> (level {spot.level}, {spot.count} of
-            them): {spot.x1},{spot.y1} to {spot.x2},{spot.y2}, about{" "}
-            {formatNumber(
-              averageIcarusZen(spot.level, serverConfig.server.experienceRate),
-            )}{" "}
-            zen
-          </li>
-        ))}
-      </ul>
+      <IcarusZenMap />
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Spot</TableHead>
+            <TableHead>Monster</TableHead>
+            <TableHead>X</TableHead>
+            <TableHead>Y</TableHead>
+            <TableHead className="text-right">Zen alone</TableHead>
+            <TableHead className="text-right">With full zen set</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {ICARUS_ZEN_SPOTS.map((spot) => (
+            <TableRow key={spot.monster}>
+              <TableCell className="text-gold font-semibold">
+                {icarusZenAreaNumber(spot)}
+              </TableCell>
+              <TableCell>
+                <strong>{spot.monster}</strong>
+                <br />
+                level {spot.level}, {spot.count} of them
+              </TableCell>
+              <TableCell>
+                {spot.x1} to {spot.x2}
+              </TableCell>
+              <TableCell>
+                {spot.y1} to {spot.y2}
+              </TableCell>
+              <TableCell className="text-right">
+                {formatNumber(
+                  averageIcarusZen(
+                    spot.level,
+                    serverConfig.server.experienceRate,
+                  ),
+                )}
+              </TableCell>
+              <TableCell className="text-gold text-right">
+                {formatNumber(
+                  averageIcarusZen(
+                    spot.level,
+                    serverConfig.server.experienceRate,
+                    ZEN.fullSetPieces,
+                  ),
+                )}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
       <p>
         <strong>Where the most zen drops.</strong> {ICARUS_ZEN_SPOTS[0].monster}{" "}
         drops the most, but there are only {ICARUS_ZEN_SPOTS[0].count} of them
@@ -112,9 +162,13 @@ const bodies: Record<NewsId, ReactNode> = {
       </p>
       <p>
         <strong>More zen with the right gear.</strong> Each excellent armour
-        piece, shield, Ring of Ice or Ring of Poison with &quot;Increase Zen
-        after hunting monsters&quot; adds {ZEN.optionPercent}% to the zen of the
-        monsters you deal the most damage to.
+        piece, shield, Ring of Ice or Ring of Poison with “Increase Zen after
+        hunting monsters” adds {ZEN.optionPercent}% to the zen of the monsters
+        you deal the most damage to. The full zen set of the table is helm,
+        armour, pants, gloves, boots, Ring of Ice and Ring of Poison: +
+        {ZEN.optionPercent * ZEN.fullSetPieces}%. A shield with the option adds{" "}
+        {ZEN.optionPercent}% more; a Magic Gladiator wears no helm, so its full
+        set adds {ZEN.optionPercent * (ZEN.fullSetPieces - 1)}%.
       </p>
       <p>
         <strong>Alone or in a party.</strong> In a party a pile holds less zen,
