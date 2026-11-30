@@ -269,14 +269,27 @@ test("gives no figures in the marriage summary: the server's settings may change
   );
 });
 
-test("lists the Icarus zen spots with their coordinates and zen, as the summary says", () => {
+test("lists the Icarus zen spots with X, Y and their zen, as the summary says", () => {
   render(<NewsBody id="icarus-zen-spots" />);
 
-  const spots = screen.getAllByRole("listitem");
+  const rows = screen.getAllByRole("row");
 
-  expect(spots).toHaveLength(ICARUS_ZEN_SPOTS.length);
-  expect(spots[0]).toHaveTextContent(
-    `Phoenix of Darkness (level 108, 4 of them): 35,226 to 45,236, about ${formatNumber(averageIcarusZen(108, 10))} zen`,
+  expect(rows).toHaveLength(ICARUS_ZEN_SPOTS.length + 1);
+  expect(rows[0]).toHaveTextContent("SpotMonsterXYZen aloneWith full zen set");
+  expect(rows[1]).toHaveTextContent(
+    `1Phoenix of Darknesslevel 108, 4 of them35 to 45226 to 236${formatNumber(averageIcarusZen(108, 10))}${formatNumber(averageIcarusZen(108, 10, 7))}`,
+  );
+  expect(rows[8]).toHaveTextContent(/^6Alquamos/);
+  expect(
+    screen.getByRole("img", {
+      name: "Map of Icarus with the zen spots 1 to 7",
+    }),
+  ).toBeInTheDocument();
+  expect(screen.getByText(/The full zen set of the table/)).toHaveTextContent(
+    "More zen with the right gear. Each excellent armour piece",
+  );
+  expect(screen.getByText(/The full zen set of the table/)).toHaveTextContent(
+    "Ring of Poison: +280%. A shield with the option adds 40% more; a Magic Gladiator wears no helm, so its full set adds 240%.",
   );
   expect(
     screen.getByText(/In a party a pile holds less zen/),
