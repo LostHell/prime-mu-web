@@ -6,6 +6,14 @@
  */
 export const NEWS = [
   {
+    id: "icarus-zen-spots",
+    date: "30 Nov 2026",
+    dateTime: "2026-11-30",
+    title: "Zen spots in Icarus: where the most zen drops",
+    summary:
+      "Monsters in Icarus drop 80% more zen than on any other map. Here are the zen spots with their coordinates and how much zen each one drops.",
+  },
+  {
     id: "marriage",
     date: "27 Nov 2026",
     dateTime: "2026-11-27",
