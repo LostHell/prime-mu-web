@@ -23,6 +23,11 @@ import {
 import { VERSION } from "@/constants/server";
 import { AFK_CREDIT_ZONES } from "@/lib/game/constants/afk-credits";
 import { MARRIAGE } from "@/lib/game/constants/marriage";
+import {
+  ICARUS_ZEN_SPOTS,
+  ZEN,
+  averageIcarusZen,
+} from "@/lib/game/constants/zen";
 import { serverConfig } from "@/lib/game/server-config";
 import { cn } from "@/lib/utils";
 import { formatLongDate } from "@/lib/utils/dates";
@@ -72,6 +77,56 @@ const everyHours = (hours: number) =>
 // The text of each news item; its date, title and summary are in constants/news.ts. Every figure
 // comes from the server config or the site's limits, so the text follows them.
 const bodies: Record<NewsId, ReactNode> = {
+  "icarus-zen-spots": (
+    <>
+      <p>
+        Icarus is the place to farm zen in {BRAND}: every monster there drops{" "}
+        {ZEN.icarusPercent - 100}% more zen than it would on any other map. How
+        much zen a monster drops depends on the monster alone, not on your level
+        or resets: the higher its level, the more zen.
+      </p>
+      <p>
+        <strong>The zen spots.</strong> From the most zen to the least, with the
+        area where the monsters live (from X,Y to X,Y) and the average zen of
+        one pile for a player hunting alone:
+      </p>
+      <ul>
+        {ICARUS_ZEN_SPOTS.map((spot) => (
+          <li key={spot.monster}>
+            <strong>{spot.monster}</strong> (level {spot.level}, {spot.count} of
+            them): {spot.x1},{spot.y1} to {spot.x2},{spot.y2}, about{" "}
+            {formatNumber(
+              averageIcarusZen(spot.level, serverConfig.server.experienceRate),
+            )}{" "}
+            zen
+          </li>
+        ))}
+      </ul>
+      <p>
+        <strong>Where the most zen drops.</strong> {ICARUS_ZEN_SPOTS[0].monster}{" "}
+        drops the most, but there are only {ICARUS_ZEN_SPOTS[0].count} of them
+        and they are tough. {ICARUS_ZEN_SPOTS[1].monster} and{" "}
+        {ICARUS_ZEN_SPOTS[2].monster} are the best spots to farm. A pile holds
+        from half to all of what the monster can drop, so the figures are
+        averages.
+      </p>
+      <p>
+        <strong>More zen with the right gear.</strong> Each excellent armour
+        piece, shield, Ring of Ice or Ring of Poison with &quot;Increase Zen
+        after hunting monsters&quot; adds {ZEN.optionPercent}% to the zen of the
+        monsters you deal the most damage to.
+      </p>
+      <p>
+        <strong>Alone or in a party.</strong> In a party a pile holds less zen,
+        by how many members are near the monster:{" "}
+        {ZEN.partyPercent
+          .slice(1)
+          .map((percent, index) => `${index + 2} members ${percent}%`)
+          .join(", ")}{" "}
+        of what one player alone gets.
+      </p>
+    </>
+  ),
   marriage: (
     <>
       <p>

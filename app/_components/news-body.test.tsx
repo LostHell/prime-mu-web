@@ -1,7 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import { SERVER_LAUNCH_DATE } from "@/constants/app";
 import { NEWS } from "@/constants/news";
+import {
+  ICARUS_ZEN_SPOTS,
+  ZEN,
+  averageIcarusZen,
+} from "@/lib/game/constants/zen";
 import { formatLongDate } from "@/lib/utils/dates";
+import { formatNumber } from "@/lib/utils/numbers";
 import { NewsBody } from "./news-body";
 
 jest.mock("@/lib/game/server-config", () =>
@@ -261,4 +267,23 @@ test("gives no figures in the marriage summary: the server's settings may change
   expect(NEWS.find((item) => item.id === "marriage")?.summary).not.toMatch(
     /\d/,
   );
+});
+
+test("lists the Icarus zen spots with their coordinates and zen, as the summary says", () => {
+  render(<NewsBody id="icarus-zen-spots" />);
+
+  const spots = screen.getAllByRole("listitem");
+
+  expect(spots).toHaveLength(ICARUS_ZEN_SPOTS.length);
+  expect(spots[0]).toHaveTextContent(
+    `Phoenix of Darkness (level 108, 4 of them): 35,226 to 45,236, about ${formatNumber(averageIcarusZen(108, 10))} zen`,
+  );
+  expect(
+    screen.getByText(/In a party a pile holds less zen/),
+  ).toHaveTextContent(
+    "2 members 50%, 3 members 30%, 4 members 15%, 5 members 8% of what one player alone gets.",
+  );
+  expect(
+    NEWS.find((item) => item.id === "icarus-zen-spots")?.summary,
+  ).toContain(`${ZEN.icarusPercent - 100}% more zen`);
 });
